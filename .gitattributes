@@ -1,0 +1,5 @@
+# Store every text file with LF in Git, regardless of personal settings
+* text=auto
+
+# Shell scripts run inside Linux containers: keep LF on disk too
+*.sh text eol=lf
