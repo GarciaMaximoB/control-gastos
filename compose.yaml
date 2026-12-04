@@ -1,0 +1,23 @@
+name: control-gastos
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: control_gastos
+      POSTGRES_USER: control_gastos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+    ports:
+      # Host port 5433 avoids clashing with a locally installed Postgres.
+      # Bound to 127.0.0.1 so the database is not reachable from the LAN.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U control_gastos -d control_gastos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
