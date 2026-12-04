@@ -1,0 +1,34 @@
+name: control-gastos
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: control_gastos
+      POSTGRES_USER: control_gastos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+    ports:
+      # Host port 5433 avoids clashing with a locally installed Postgres.
+      # Bound to 127.0.0.1 so the database is not reachable from the LAN.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U control_gastos -d control_gastos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    # Built from the Dockerfile: the API plus the compiled web app, served at http://localhost:8080.
+    build: .
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=control_gastos;Username=control_gastos;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

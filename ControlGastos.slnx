@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ControlGastos.Api/ControlGastos.Api.csproj" />
+    <Project Path="src/ControlGastos.Core/ControlGastos.Core.csproj" />
+    <Project Path="src/ControlGastos.Infrastructure/ControlGastos.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ControlGastos.Core.Tests/ControlGastos.Core.Tests.csproj" />
+    <Project Path="tests/ControlGastos.IntegrationTests/ControlGastos.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
