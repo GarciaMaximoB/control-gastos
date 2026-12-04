@@ -20,9 +20,9 @@ const routeTree = rootRoute.addChildren([statusRoute])
 function NotFound() {
   return (
     <div className="space-y-2">
-      <h1 className="text-xl font-semibold">Page not found</h1>
+      <h1 className="text-xl font-semibold">Página no encontrada</h1>
       <Link to="/" className="text-blue-700 underline">
-        Back to status
+        Volver al estado del sistema
       </Link>
     </div>
   )

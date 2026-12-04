@@ -23,20 +23,20 @@ export function StatusPage() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">System status</h1>
+      <h1 className="text-2xl font-semibold">Estado del sistema</h1>
       <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
         <StatusRow label="API" level={api} />
-        <StatusRow label="Database" level={database} />
+        <StatusRow label="Base de datos" level={database} />
       </ul>
-      <p className="text-sm text-slate-500">Checks every 5 seconds.</p>
+      <p className="text-sm text-slate-500">Se verifica cada 5 segundos.</p>
     </section>
   )
 }
 
 const levelStyles: Record<Level, { dot: string; text: string }> = {
-  ok: { dot: 'bg-green-500', text: 'Online' },
-  down: { dot: 'bg-red-500', text: 'Offline' },
-  unknown: { dot: 'bg-slate-300', text: 'Unknown' },
+  ok: { dot: 'bg-green-500', text: 'Funciona' },
+  down: { dot: 'bg-red-500', text: 'Sin respuesta' },
+  unknown: { dot: 'bg-slate-300', text: 'Sin datos' },
 }
 
 function StatusRow({ label, level }: { label: string; level: Level }) {
