@@ -19,5 +19,16 @@ services:
       timeout: 3s
       retries: 10
 
+  api:
+    # Built from the Dockerfile: the API plus the compiled web app, served at http://localhost:8080.
+    build: .
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=control_gastos;Username=control_gastos;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:

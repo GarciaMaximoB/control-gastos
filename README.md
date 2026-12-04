@@ -4,12 +4,20 @@ Aplicación personal de control de gastos.
 
 > En construcción. Las instrucciones completas llegan al cerrar el primer hito.
 
+## Levantar todo con Docker
+
+Requiere Docker.
+
+1. Copiar `.env.example` a `.env` y elegir una contraseña para la base.
+2. `docker compose up --build -d --wait`
+3. Abrir `http://localhost:8080`: la API sirve la web compilada y responde en `/api`.
+
 ## Desarrollo local
 
 Requiere el SDK de .NET 10, Docker y Node.js.
 
 1. Copiar `.env.example` a `.env` y elegir una contraseña para la base.
-2. Levantar Postgres: `docker compose up -d --wait` (queda en `127.0.0.1:5433`).
+2. Levantar solo Postgres: `docker compose up -d --wait db` (queda en `127.0.0.1:5433`).
 3. Guardar la cadena de conexión de la API, con la misma contraseña:
 
    ```sh

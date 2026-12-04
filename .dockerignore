@@ -1,0 +1,11 @@
+# Allowlist: only what the image build needs is sent to Docker.
+*
+!Directory.Build.props
+!src/
+!web/
+
+# Build outputs and dependencies are recreated inside the image.
+**/bin/
+**/obj/
+**/node_modules/
+web/dist/
