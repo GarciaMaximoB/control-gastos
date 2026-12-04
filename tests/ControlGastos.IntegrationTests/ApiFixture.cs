@@ -21,8 +21,13 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public string ConnectionString => _database.GetConnectionString();
 
-    public HttpClient CreateClient() =>
-        (_factory ?? throw new InvalidOperationException("The fixture has not been initialized.")).CreateClient();
+    public HttpClient CreateClient() => Factory.CreateClient();
+
+    /// <summary>The API's service container, to use its classes without going through HTTP.</summary>
+    public IServiceProvider Services => Factory.Services;
+
+    private ApiFactory Factory =>
+        _factory ?? throw new InvalidOperationException("The fixture has not been initialized.");
 
     public async ValueTask InitializeAsync()
     {

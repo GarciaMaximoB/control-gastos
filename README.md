@@ -14,6 +14,8 @@ Requiere Docker.
 
 `docker compose stop` apaga todo sin borrar datos. `docker compose down -v` borra también la base.
 
+Crear un usuario, o cambiar su contraseña si ya existe: `docker compose run --rm api create-user <nombre>`. Pide la contraseña dos veces, sin mostrarla; debe tener al menos 15 caracteres. El comando usa la imagen ya construida: después de cambiar el código, reconstruirla con `docker compose build api`.
+
 ## Desarrollo local
 
 Requiere el SDK de .NET 10, Docker y Node.js.
@@ -29,6 +31,7 @@ Requiere el SDK de .NET 10, Docker y Node.js.
 4. Correr la API: `dotnet run --project src/ControlGastos.Api`. Al arrancar aplica las migraciones pendientes.
 5. Correr la web, en `web/`: `npm ci` y después `npm run dev`. Queda en `http://localhost:5173` y reenvía `/api` a la API.
    - `npm run dev:lan` la expone también en la red local, para abrirla desde el celular. Cualquiera en esa red puede entrar.
+6. Crear un usuario, o cambiar su contraseña si ya existe: `dotnet run --project src/ControlGastos.Api -- create-user <nombre>`. Pide la contraseña dos veces, sin mostrarla; debe tener al menos 15 caracteres.
 
 Tests: `dotnet test --solution ControlGastos.slnx`. Los de integración necesitan Docker abierto: crean su propio Postgres en cada corrida.
 
@@ -38,7 +41,7 @@ Tests: `dotnet test --solution ControlGastos.slnx`. Los de integración necesita
 |---|---|
 | `src/ControlGastos.Core` | Reglas de negocio e interfaces. No depende de ningún otro proyecto |
 | `src/ControlGastos.Infrastructure` | Acceso a Postgres (Npgsql, Dapper) y migraciones SQL (DbUp) |
-| `src/ControlGastos.Api` | Controllers HTTP; conecta cada interfaz con su implementación |
+| `src/ControlGastos.Api` | Controllers HTTP y comandos de consola; conecta cada interfaz con su implementación |
 | `tests/ControlGastos.Core.Tests` | Tests unitarios, sin Docker |
 | `tests/ControlGastos.IntegrationTests` | Tests contra la API y un Postgres real (Testcontainers) |
 | `web` | Frontend: Vite, React, TanStack Query y Router, Tailwind |

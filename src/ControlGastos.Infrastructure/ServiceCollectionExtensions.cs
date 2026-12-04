@@ -1,5 +1,7 @@
 using ControlGastos.Core.Health;
+using ControlGastos.Core.Users;
 using ControlGastos.Infrastructure.Health;
+using ControlGastos.Infrastructure.Users;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -20,6 +22,10 @@ public static class ServiceCollectionExtensions
             NpgsqlDataSource.Create(provider.GetRequiredService<IConfiguration>().GetDatabaseConnectionString()));
 
         services.AddScoped<IDatabaseProbe, PostgresDatabaseProbe>();
+
+        // The hasher keeps no state between calls, so one instance serves everyone.
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
+        services.AddScoped<IUserRepository, PostgresUserRepository>();
 
         return services;
     }
