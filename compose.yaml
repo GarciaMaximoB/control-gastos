@@ -24,6 +24,8 @@ services:
     build: .
     environment:
       ConnectionStrings__Default: "Host=db;Port=5432;Database=control_gastos;Username=control_gastos;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}"
+      # Signs the session tokens. Changing it logs everyone out.
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env (see .env.example)}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

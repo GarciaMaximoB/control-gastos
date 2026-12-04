@@ -36,4 +36,22 @@ public sealed class PostgresUserRepository : IUserRepository
 
         await connection.ExecuteAsync(command);
     }
+
+    public async Task<UserCredentials?> FindByUsernameAsync(string username, CancellationToken cancellationToken)
+    {
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        // Dapper fills the record by matching column names to its constructor parameters.
+        // The aliases are quoted because Postgres lowercases unquoted names.
+        var command = new CommandDefinition(
+            """
+            SELECT id AS "Id", username AS "Username", password_hash AS "PasswordHash"
+            FROM users
+            WHERE username = @Username
+            """,
+            new { Username = username },
+            cancellationToken: cancellationToken);
+
+        return await connection.QuerySingleOrDefaultAsync<UserCredentials>(command);
+    }
 }

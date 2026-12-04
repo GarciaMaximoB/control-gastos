@@ -105,5 +105,13 @@ public class UserAccountServiceTests
             Users.Add(username, passwordHash);
             return Task.CompletedTask;
         }
+
+        public Task<UserCredentials?> FindByUsernameAsync(string username, CancellationToken cancellationToken)
+        {
+            CallCount++;
+            return Task.FromResult(Users.TryGetValue(username, out var passwordHash)
+                ? new UserCredentials(Guid.Empty, username, passwordHash)
+                : null);
+        }
     }
 }
