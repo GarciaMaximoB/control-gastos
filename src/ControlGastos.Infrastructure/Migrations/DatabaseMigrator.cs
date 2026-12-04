@@ -23,9 +23,12 @@ public static class DatabaseMigrator
 
         if (!result.Successful)
         {
-            throw new InvalidOperationException(
-                $"Database migration failed on script '{result.ErrorScript?.Name}'.",
-                result.Error);
+            // No script means it failed before running any: usually the database is unreachable.
+            var message = result.ErrorScript is null
+                ? "Database migration failed before running any script. Is the database reachable?"
+                : $"Database migration failed on script '{result.ErrorScript.Name}'.";
+
+            throw new InvalidOperationException(message, result.Error);
         }
     }
 }
