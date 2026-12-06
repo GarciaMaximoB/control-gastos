@@ -1,1 +1,88 @@
 @import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+
+/* Design tokens of the "Foco" direction. Only these exist: `--color-*: initial` drops
+   Tailwind's default palette, so a color outside the system fails to compile instead of
+   slipping in unnoticed. */
+@theme {
+  --color-*: initial;
+  --color-noche: #102629;
+  --color-superficie: #17333a;
+  --color-hoja: #e8eeed;
+  --color-niebla: #9fb1b3;
+  --color-farol: #f0c36a;
+  --color-error: #f28b82;
+
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+
+  /* Starts fast and settles softly: the single curve for every motion in the app. */
+  --ease-foco: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* A short viewport: on a phone, mostly the on-screen keyboard taking half the height
+   (index.html sets interactive-widget=resizes-content, so the layout shrinks with it).
+   Screens use it to compress decoration so the field and its button stay in view. */
+@custom-variant short (@media (max-height: 37.5rem));
+
+/* Base rules live in a layer so utilities (for example `outline-none` on the big inputs)
+   still win over them. */
+@layer base {
+  html {
+    background-color: var(--color-noche);
+    color: var(--color-hoja);
+    color-scheme: dark;
+    /* The gray flash browsers paint on tap fights our own press feedback. */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    /* An app, not a document: no pull-to-refresh or page rubber band. */
+    overscroll-behavior: none;
+  }
+
+  body {
+    overscroll-behavior: none;
+  }
+
+  /* Controls fire on tap without waiting for a possible double-tap zoom, and a long press
+     does not select their label. */
+  button,
+  a {
+    touch-action: manipulation;
+  }
+  button {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-farol);
+    outline-offset: 3px;
+  }
+
+  /* Chrome paints autofilled fields with its own background and text color, which would
+     put off-token colors on the login form. The inset shadow covers the background. */
+  input:-webkit-autofill {
+    -webkit-text-fill-color: var(--color-niebla);
+    box-shadow: 0 0 0 1000px var(--color-noche) inset;
+    caret-color: var(--color-farol);
+  }
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-farol);
+  }
+}
+
+@layer components {
+  /* Press feedback: the control answers the moment the finger lands. */
+  .press {
+    transition: transform 140ms var(--ease-foco);
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* With reduced motion only fades and color changes remain. */
+@media (prefers-reduced-motion: reduce) {
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+}

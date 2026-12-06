@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchHealth } from './health'
 
-type Level = 'ok' | 'down' | 'unknown'
+type Level = 'checking' | 'ok' | 'down' | 'unknown'
 
 export function StatusPage() {
   const health = useQuery({
@@ -17,35 +17,48 @@ export function StatusPage() {
   // A network error (the dev server itself is gone) also means the API is unreachable.
   const status = health.isError ? { api: 'down' as const } : health.data
 
-  const api: Level = !status ? 'unknown' : status.api === 'up' ? 'ok' : 'down'
-  const database: Level =
-    status?.api !== 'up' ? 'unknown' : status.database === 'reachable' ? 'ok' : 'down'
+  // Only the first check waits with nothing to show; later ones keep the last answer.
+  const api: Level = health.isPending
+    ? 'checking'
+    : !status
+      ? 'unknown'
+      : status.api === 'up'
+        ? 'ok'
+        : 'down'
+  const database: Level = health.isPending
+    ? 'checking'
+    : status?.api !== 'up'
+      ? 'unknown'
+      : status.database === 'reachable'
+        ? 'ok'
+        : 'down'
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">Estado del sistema</h1>
-      <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+    <section>
+      <h1 className="text-[2rem] leading-tight font-medium">Estado del sistema</h1>
+      <ul className="mt-6 divide-y divide-niebla/40 border-y border-niebla/40">
         <StatusRow label="API" level={api} />
         <StatusRow label="Base de datos" level={database} />
       </ul>
-      <p className="text-sm text-slate-500">Se verifica cada 5 segundos.</p>
+      <p className="mt-4 text-[15px] text-niebla">Se verifica cada 5 segundos.</p>
     </section>
   )
 }
 
 const levelStyles: Record<Level, { dot: string; text: string }> = {
-  ok: { dot: 'bg-green-500', text: 'Funciona' },
-  down: { dot: 'bg-red-500', text: 'Sin respuesta' },
-  unknown: { dot: 'bg-slate-300', text: 'Sin datos' },
+  checking: { dot: 'bg-niebla/40', text: 'Comprobando…' },
+  ok: { dot: 'bg-hoja', text: 'Funciona' },
+  down: { dot: 'bg-error', text: 'Sin respuesta' },
+  unknown: { dot: 'bg-niebla/40', text: 'Sin datos' },
 }
 
 function StatusRow({ label, level }: { label: string; level: Level }) {
   const style = levelStyles[level]
   return (
-    <li className="flex items-center justify-between p-4">
+    <li className="flex min-h-14 items-center justify-between gap-4 text-[17px]">
       <span className="font-medium">{label}</span>
-      <span className="flex items-center gap-2">
-        <span className={`size-3 rounded-full ${style.dot}`} aria-hidden="true" />
+      <span className="flex items-center gap-2 text-niebla">
+        <span className={`size-2.5 rounded-full ${style.dot}`} aria-hidden="true" />
         {style.text}
       </span>
     </li>
