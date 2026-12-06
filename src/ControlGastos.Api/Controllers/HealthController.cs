@@ -1,10 +1,13 @@
 using ControlGastos.Core.Health;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ControlGastos.Api.Controllers;
 
 public sealed record HealthResponse(string Status, string Database);
 
+// The status page checks it before anyone has logged in.
+[AllowAnonymous]
 [ApiController]
 [Route("api/health")]
 public sealed class HealthController : ControllerBase

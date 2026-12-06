@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -19,10 +20,30 @@ public sealed class ApiFixture : IAsyncLifetime
     /// <summary>Marker inside the fake index.html, to tell the web page apart from other responses.</summary>
     public const string WebPageMarker = "control-gastos-test-web-page";
 
+    /// <summary>The key the API signs session tokens with, new on every test run.</summary>
+    public static readonly string SigningKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
     public string ConnectionString => _database.GetConnectionString();
 
-    public HttpClient CreateClient() =>
-        (_factory ?? throw new InvalidOperationException("The fixture has not been initialized.")).CreateClient();
+    public HttpClient CreateClient() => CreateClient(Factory);
+
+    /// <summary>The API's service container, to use its classes without going through HTTP.</summary>
+    public IServiceProvider Services => Factory.Services;
+
+    /// <summary>
+    /// A separate instance of the API with some settings changed, for tests that need a different
+    /// configuration. It shares the database; the caller disposes it.
+    /// </summary>
+    public WebApplicationFactory<Program> WithSettings(Dictionary<string, string?> settings) =>
+        Factory.WithWebHostBuilder(builder =>
+            builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(settings)));
+
+    // The session cookie is Secure, and HttpClient only sends Secure cookies to https addresses.
+    public static HttpClient CreateClient(WebApplicationFactory<Program> factory) =>
+        factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+
+    private ApiFactory Factory =>
+        _factory ?? throw new InvalidOperationException("The fixture has not been initialized.");
 
     public async ValueTask InitializeAsync()
     {
@@ -63,6 +84,12 @@ public sealed class ApiFixture : IAsyncLifetime
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:Default"] = connectionString,
+                    ["Jwt:SigningKey"] = SigningKey,
+
+                    // Every test logs in from the same address and shares one API, so the real
+                    // limit (5 per minute) would block them. LoginRateLimitTests checks the limit
+                    // on its own API instance.
+                    ["Login:AttemptsPerMinute"] = "1000",
                 }));
         }
     }

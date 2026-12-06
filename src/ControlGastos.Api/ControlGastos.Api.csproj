@@ -7,4 +7,8 @@
     <ProjectReference Include="..\ControlGastos.Core\ControlGastos.Core.csproj" />
     <ProjectReference Include="..\ControlGastos.Infrastructure\ControlGastos.Infrastructure.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+  </ItemGroup>
 </Project>

@@ -12,6 +12,9 @@ public class ArchitectureTests
     [InlineData("dbup")]
     [InlineData("Microsoft.EntityFrameworkCore")]
     [InlineData("Microsoft.AspNetCore")]
+    [InlineData("Microsoft.Extensions.Identity")]
+    [InlineData("Microsoft.IdentityModel")]
+    [InlineData("System.IdentityModel")]
     public void Core_does_not_use(string forbiddenAssembly)
     {
         // The compiler only records references that the code actually uses.
